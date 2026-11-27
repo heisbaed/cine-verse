@@ -151,3 +151,5 @@ Updated the local web Worker Vidnest v2 public-transport decoding value to match
 - Added browser codec checks so an unsupported master can move to another returned source. Upstream source failures remain independent of catalog metadata.
 - Live Chrome torrent-dialog verification opened Iron Man and displayed ten magnet choices on the first result page.
 - Live Chrome with hardware video support verified moving Inimba S2E1 at 1920x1080, duration 1382.16 seconds, and Iron Man at 1728x720, duration 7560.3 seconds. Captured inimba-s2-live.png and ironman-live.png in the ignored cache. This supersedes the earlier statement that those full streams were unavailable.
+- Direct browser MP4 transfer continued after closing the movie tab and reached 13,995,208 bytes before the test was intentionally cancelled. Full-file completion remains unverified. Torrent choices were verified separately.
+- Published web app-release metadata for Android 1.2.11/build16.
