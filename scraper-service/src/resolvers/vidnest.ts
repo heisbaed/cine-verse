@@ -44,7 +44,7 @@ export async function resolveVidnestStreams(request: MediaRequest, signal: Abort
       let outcome: 'ok' | 'empty' | 'unavailable' = 'unavailable';
       try {
         const nonce=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-        const response=await fetch(`https://new.vidnest.fun/${backend}/${path}?_n=${nonce}`,{signal:controller.signal,headers:{Origin:'https://vidnest.fun',Referer:'https://vidnest.fun/',Accept:'application/json','User-Agent':'Mozilla/5.0'}});
+        const response=await fetch(`https://promox.vidnest.fun/${backend}/${path}?_n=${nonce}`,{signal:controller.signal,headers:{Origin:'https://vidnest.fun',Referer:'https://vidnest.fun/',Accept:'application/json','User-Agent':'Mozilla/5.0'}});
         if(response.ok) {
           const streams = streamsFrom(await decode(await response.json()),backend);
           outcome = streams.length ? 'ok' : 'empty';
@@ -57,3 +57,4 @@ export async function resolveVidnestStreams(request: MediaRequest, signal: Abort
   }));
   return results;
 }
+

@@ -348,6 +348,13 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         hls.on(HlsLibrary.Events.LEVEL_LOADED, (_event, { details }) => {
           if (!details.live) rejectClip(details.totalduration);
         });
+        hls.on(HlsLibrary.Events.MANIFEST_LOADED, (_event, data) => {
+          const mse = window.MediaSource;
+          if (mse && data.levels.length && data.levels.every(level =>
+            level.videoCodec && !mse.isTypeSupported('video/mp4; codecs="' + level.videoCodec + '"'))) {
+            markFailed(activeSource.url);
+          }
+        });
         hls.on(HlsLibrary.Events.MANIFEST_PARSED, () => {
           setLevels(hls!.levels.map((level, index) => ({ index, height: level.height, bitrate: level.bitrate })));
           playWhenReady();

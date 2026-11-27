@@ -144,3 +144,9 @@ Updated the local web Worker Vidnest v2 public-transport decoding value to match
 - The deployed movie index returned 99 matching Iron Man torrents. At the time of checks, Vidzee dcloud media returned HTTP 403, tik returned approximately 90-166-second clips, and other web resolver families failed. The application now rejects short clips, but full playback availability remains unresolved for those provider outages.
 - Inimba S2E1 and S2E10 returned zero files across all 17 web checks. Official DStv confirms season 2. South African Homecoming is confirmed by DStv, but exact TMDB search returned unrelated productions and no verified matching catalog record. No substitute ID was assigned.
 - A full-film download check could not start because no complete provider file was available. Prior short-fixture tests do not establish full-film completion.
+
+## Current provider endpoint restored
+- Found that the live Vidnest frontend moved its shared API from new.vidnest.fun to promox.vidnest.fun. The existing nonce/transport format is unchanged. Updated the resolver used by all twelve backend families and deployed Worker 775ed16c-6133-404d-a898-73a85a1ce742.
+- The updated service returned full Inimba S2E1 (about 1,382 seconds) and Iron Man (7,560 seconds) playlists and accessible media bytes. Browser frame-level verification is in progress.
+- Added browser codec checks so an unsupported master can move to another returned source. Upstream source failures remain independent of catalog metadata.
+- Live Chrome torrent-dialog verification opened Iron Man and displayed ten magnet choices on the first result page.
