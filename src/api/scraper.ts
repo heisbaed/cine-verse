@@ -4,7 +4,7 @@ import { assertEpisodeReleased } from './episodeRelease';
 const DEV_SCRAPER_BASE = 'http://127.0.0.1:8787';
 const PRODUCTION_SCRAPER_BASE = 'https://cineverse-stream-service.charlesbabuu0.workers.dev';
 
-function scraperBase(): string {
+export function scraperBase(): string {
   const configured = import.meta.env.VITE_SCRAPER_BASE;
   if (typeof configured === 'string' && configured.trim()) {
     try {

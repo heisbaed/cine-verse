@@ -16,16 +16,17 @@ export interface AppRelease {
 // new browser_download_url here (and update version/fileSize).
 
 export const APP_RELEASE: AppRelease = {
-  version: '1.2.10',
-  buildNumber: '15',
+  version: '1.2.11',
+  buildNumber: '16',
   fileSize: '24.3 MB',
   minAndroid: 'Android 7.0+ · 64-bit ARM',
-  updatedAt: '21 November 2026',
+  updatedAt: '27 November 2026',
   apkUrl:
-    'https://github.com/heisbaed/cine-verse/releases/download/v1.2.10/cine-verse-v1.2.10.apk',
-  apkFileName: 'cine-verse-v1.2.10.apk',
+    'https://github.com/heisbaed/cine-verse/releases/download/v1.2.11/cine-verse-v1.2.11.apk',
+  apkFileName: 'cine-verse-v1.2.11.apk',
   changelog: [
-    'Removes the progress bar when a download finishes',
+    'Exact-episode English subtitle search for TV shows',
+    'Offline retry opens the saved file and hides online episode navigation',
     'Restores Android download progress when you reopen Cineverse',
     'More complete season and episode listings where guide data is available',
     'Offline playback and single-file MP4 export from Downloads',

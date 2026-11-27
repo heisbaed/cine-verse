@@ -26,7 +26,10 @@ import { fetchCatalogCaptions, isScraperConfigured } from '@/api/scraper';
 import { trackEvent } from '@/lib/siteTracking';
 import type { PlaybackSource } from '@/types/playback';
 
+import { isShortClip } from '@/api/featureDuration';
+
 interface VideoPlayerProps {
+  runtime?: number | null;
   mediaKey?: string;
   imdbId?: string | null;
   src?: string;
@@ -62,6 +65,7 @@ const SPEEDS = [0.75, 1, 1.25, 1.5, 2];
 
 const VideoPlayer: React.FC<VideoPlayerProps> = ({
   mediaKey,
+  runtime,
   imdbId,
   src,
   sources,
@@ -284,7 +288,19 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     setNativeSubs([]);
     setCaptionError('');
 
+    let rejected = false;
+    const rejectClip = (seconds: number) => {
+      if (activeSource.offline || !isShortClip(seconds, runtime)) return false;
+      if (!rejected && !cancelled) {
+        rejected = true;
+        video.pause();
+        hls?.stopLoad();
+        markFailed(activeSource.url);
+      }
+      return true;
+    };
     const restorePosition = () => {
+      if (rejectClip(video.duration)) return;
       const position = resumeAt.current;
       if (position > 0 && Number.isFinite(video.duration) && position < video.duration) {
         video.currentTime = position;
@@ -294,7 +310,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     video.addEventListener('loadedmetadata', restorePosition, { once: true });
 
     const playWhenReady = () => {
-      if (!cancelled) void video.play().catch(() => setBuffering(false));
+      if (!cancelled && !rejected && !rejectClip(video.duration)) void video.play().catch(() => setBuffering(false));
     };
 
     if (isHls) {
@@ -329,6 +345,9 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
           },
         });
         hlsRef.current = hls;
+        hls.on(HlsLibrary.Events.LEVEL_LOADED, (_event, { details }) => {
+          if (!details.live) rejectClip(details.totalduration);
+        });
         hls.on(HlsLibrary.Events.MANIFEST_PARSED, () => {
           setLevels(hls!.levels.map((level, index) => ({ index, height: level.height, bitrate: level.bitrate })));
           playWhenReady();
@@ -373,7 +392,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       video.removeAttribute('src');
       video.load();
     };
-  }, [mounted, sourceKey, activeSource?.url, retryCount, markFailed]);
+  }, [mounted, sourceKey, activeSource?.url, retryCount, markFailed, runtime]);
 
   useEffect(() => {
     const video = videoRef.current;

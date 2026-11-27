@@ -560,11 +560,11 @@ const TVDetail: React.FC = () => {
                         </button>
                       </div>
                   )}
-                  <DownloadModal isOpen={showDownload} onClose={() => setShowDownload(false)} request={playbackRequest}
+                  <DownloadModal imdbId={details.external_ids?.imdb_id} year={details.first_air_date} runtime={activeEpisode?.runtime ?? runtime} isOpen={showDownload} onClose={() => setShowDownload(false)} request={playbackRequest}
                     title={`${details.name} · S${selectedSeason} E${selectedEpisode}`} sources={sourcesQuery.data || []}
                     loading={sourcesQuery.isFetching} error={sourcesQuery.error?.message} onRetry={() => void sourcesQuery.refetch()} />
                   {playerOpen && (
-                    <VideoPlayer
+                    <VideoPlayer runtime={activeEpisode?.runtime ?? runtime}
                       mediaKey={`tv-${tvId}-${selectedSeason}-${selectedEpisode}`}
                       imdbId={details.external_ids?.imdb_id}
                       sources={sourcesQuery.data ?? []}

@@ -24,6 +24,22 @@ app.get('/catalog/tv/:tmdbId', async context => {
     return context.json(guide);
   } catch { return context.json({ error: 'Secondary catalog is temporarily unavailable', seasons: [] }, 503); }
 });
+app.get('/torrents/:kind/:imdb', async c => {
+  const id = c.req.param('imdb').toLowerCase();
+  if (!/^tt\d{5,12}$/.test(id)) return c.json({ error: 'Invalid movie ID' }, 400);
+  const kind = c.req.param('kind');
+  if (!['movie', 'tv'].includes(kind)) return c.json({ error: 'Invalid kind' }, 400);
+  try {
+    const response = await fetch('https://apibay.org/q.php?q=' + id, {
+      signal: AbortSignal.timeout(9000), headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) throw new Error();
+    const rows = await response.json<Record<string, unknown>[]>();
+    c.header('Cache-Control', 'public, max-age=180');
+    return c.json(rows.filter(row => row.imdb === id && /^[a-f0-9]{40}$/i.test(String(row.info_hash))
+      && (kind === 'tv' ? ['205', '208'].includes(String(row.category)) : !['205', '208'].includes(String(row.category)))));
+  } catch { return c.json({ error: 'Index unavailable' }, 503); }
+});
 app.get('/proxy', (context) => handleProxyRequest(context.req.raw, context.env));
 app.get('/captions/:kind/:id', c => subtitleCatalog(c.req.raw, c.env, c.req.param('kind'), c.req.param('id')));
 app.get('/download', (context) => handleDownloadRequest(context.req.raw, context.env));

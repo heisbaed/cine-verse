@@ -5,11 +5,16 @@ import type { PlaybackRequest, PlaybackSource } from '@/types/playback';
 
 import { downloadSourceAsFile } from '@/api/browserDownload';
 
+import TorrentModal from './TorrentModal';
+
 interface Props {
+  imdbId?: string | null;
+  year?: string;
   isOpen: boolean;
   onClose: () => void;
   request: PlaybackRequest | null;
   title: string;
+  runtime?: number;
   sources: PlaybackSource[];
   loading?: boolean;
   error?: string | null;
@@ -20,7 +25,8 @@ function sortChoices(choices: FileChoice[]) {
   return [...choices].sort((a, b) => (parseInt(b.quality) || 0) - (parseInt(a.quality) || 0));
 }
 
-export default function DownloadModal({ isOpen, onClose, request, title, sources, loading, error, onRetry }: Props) {
+export default function DownloadModal({ isOpen, onClose, request, title, runtime, imdbId, year, sources, loading, error, onRetry }: Props) {
+  const [torrents, setTorrents] = useState(false);
   const [choices, setChoices] = useState<FileChoice[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [pending, setPending] = useState(0);
@@ -36,6 +42,7 @@ export default function DownloadModal({ isOpen, onClose, request, title, sources
     probes.current = controller;
     scanned.current.clear();
     setChoices([]);
+    setTorrents(false);
     setSelected(null);
     setPending(0);
     setMessage('');
@@ -52,17 +59,20 @@ export default function DownloadModal({ isOpen, onClose, request, title, sources
       if (scanned.current.has(source.url)) continue;
       scanned.current.add(source.url);
       setPending((count) => count + 1);
-      const timeout = AbortSignal.any([signal, AbortSignal.timeout(10_000)]);
-      void fileChoices([source], timeout).then((found) => {
+      const timeout = AbortSignal.any([signal, AbortSignal.timeout(18_000)]);
+      void fileChoices(source, runtime, timeout, item => {
         if (signal.aborted) return;
-        setChoices((current) => sortChoices([...current, ...found.filter((item) => !current.some((choice) => choice.url === item.url))]));
+        const updated = { ...item };
+        setChoices(current => sortChoices([...current.filter(row => row.url !== updated.url), updated]));
       }).catch(() => {}).finally(() => {
         if (!signal.aborted) setPending((count) => count - 1);
       });
     }
-  }, [isOpen, requestKey, sources]);
+  }, [isOpen, requestKey, sources, runtime]);
 
   if (!isOpen) return null;
+  if (torrents) return <TorrentModal isOpen onClose={onClose} movieTitle={title} imdbId={imdbId} year={year}
+    episode={request?.kind === 'tv' ? { season: request.season!, episode: request.episode! } : undefined} />;
   const choice = choices.find((item) => item.url === selected) ?? choices[0];
   const finding = Boolean(loading) || pending > 0;
 
@@ -98,12 +108,13 @@ export default function DownloadModal({ isOpen, onClose, request, title, sources
         </div>
 
         <div className="quality-list my-4 flex min-h-0 flex-col gap-1 overflow-auto">
-          {choices.map((item) => (
+          {choices.map((item, index) => (
             <label key={item.url} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-transparent px-3 py-2 has-checked:border-gold/70 has-checked:bg-gold/10 focus-within:outline-2 focus-within:outline-gold">
               <input type="radio" name="download-quality" disabled={busy} checked={choice?.url === item.url}
                 onChange={() => setSelected(item.url)} className="accent-gold" />
-              <span className="flex-1 text-sm font-semibold">{item.quality}</span>
-              <span className="text-xs text-white/75">{item.size ? `${(item.size / 1e6).toFixed(1)} MB` : 'Size unavailable'}</span>
+              <span className="flex-1 text-sm font-semibold">{/^auto$|^unknown$/i.test(item.quality) ? (choices.length === 1 ? 'Original video' : 'Video option ' + (index + 1)) : item.quality}
+                {item.duration && <small className="ml-2 font-normal text-white/70">{Math.round(item.duration / 60)} min</small>}</span>
+              <span className="text-xs text-white/75">{item.size ? (item.estimated ? '≈ ' : '') + (item.size >= 1e9 ? (item.size / 1e9).toFixed(2) + ' GB' : Math.round(item.size / 1e6) + ' MB') : pending ? 'Checking size…' : 'Size unknown'}</span>
             </label>
           ))}
           {!choices.length && <p className="py-3 text-sm text-white/65">{finding ? 'Finding download qualities…' : error || 'No compatible download is available.'}</p>}
@@ -114,6 +125,7 @@ export default function DownloadModal({ isOpen, onClose, request, title, sources
           disabled={!choice || busy} onClick={() => void save()}>
           <Download size={18} />{busy ? 'Saving…' : 'Download'}
         </button>
+        <button type="button" onClick={() => setTorrents(true)} className="mt-3 self-center rounded-xl px-3 py-2 text-sm font-semibold text-gold">Torrent downloads</button>
         {!choices.length && !finding && onRetry && <button type="button" className="mt-3 self-center text-sm font-semibold text-gold"
           onClick={() => { scanned.current.clear(); onRetry(); }}>Try again</button>}
       </section>

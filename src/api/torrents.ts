@@ -1,6 +1,7 @@
+import { scraperBase } from './scraper';
 const API_BASE = 'https://movies-api.accel.li/api/v2';
 
-export type TorrentSource = 'YTS' | 'Bay' | 'Torrentio';
+export type TorrentSource = 'YTS' | 'Bay' | 'Torrentio' | 'EZTV';
 
 export interface TorrentPackage {
   quality: string;
@@ -200,8 +201,11 @@ const getBayPackages = async (options: {
   const packages: TorrentPackage[] = [];
   let indexOk = false;
 
-  for (const query of queries) {
-    const { entries, reachable } = await fetchBayEntries(query);
+  for (const query of wantedImdb ? [wantedImdb] : queries) {
+    const { entries, reachable } = wantedImdb
+      ? await fetchBayViaUrl(scraperBase() + '/torrents/movie/' + encodeURIComponent(wantedImdb))
+        .then(entries => ({ entries, reachable: true })).catch(() => ({ entries: [], reachable: false }))
+      : await fetchBayEntries(query);
     if (reachable) indexOk = true;
     for (const entry of entries) {
       const hash = entry.info_hash?.toUpperCase() || '';
@@ -251,8 +255,8 @@ const getYtsPackages = async (options: {
   queries.push(options.title);
 
   for (const query of queries) {
-    const response = await fetch(
-      `${API_BASE}/list_movies.json?query_term=${encodeURIComponent(query)}&limit=20&sort_by=seeds&order_by=desc`,
+    const response = await fetchWithTimeout(
+      `${API_BASE}/list_movies.json?query_term=${encodeURIComponent(query)}&limit=20&sort_by=seeds&order_by=desc`, 6000,
     );
     if (!response.ok) continue;
     const payload = (await response.json()) as YtsListResponse;
@@ -275,7 +279,7 @@ const getYtsPackages = async (options: {
       if (wantedYear && item.year) return String(item.year) === wantedYear;
       return true;
     });
-    const candidates = matching.length > 0 ? matching : movies.slice(0, 3);
+    const candidates = matching;
 
     const seen = new Set<string>();
     const packages: TorrentPackage[] = [];
@@ -400,10 +404,47 @@ export const getTVTorrentPackages = async (options: {
   season: number;
   episode: number;
 }): Promise<TorrentResult> => {
-  if (!options.imdbId) throw new Error('Series download ID is unavailable.');
-  const result = await getTorrentioPackages(options.imdbId, options);
-  if (!result.indexOk) throw new Error('Episode download index is unavailable.');
-  return { packages: result.packages, bayAvailable: true };
+  if (!options.imdbId || !/^tt\d+$/.test(options.imdbId)) throw new Error('Series download ID is unavailable.');
+  const imdb = options.imdbId.replace(/^tt/, '');
+  const eztv = async (): Promise<TorrentPackage[]> => {
+    if (!/^\d+$/.test(imdb)) return [];
+    const response = await fetchWithTimeout('https://eztvx.to/api/get-torrents?limit=100&imdb_id=' + Number(imdb), 10000);
+    if (!response.ok) throw new Error('Episode index unavailable');
+    const data = await response.json() as { torrents?: Array<{ imdb_id: string; season: string; episode: string;
+      title: string; hash: string; seeds: number; peers: number; size_bytes: string }> };
+    return (data.torrents ?? []).flatMap(row => {
+      if (Number(row.imdb_id) !== Number(imdb) || Number(row.season) !== options.season ||
+          Number(row.episode) !== options.episode || !/^[a-f0-9]{40}$/i.test(row.hash)) return [];
+      const { resolution, source } = parseReleaseName(row.title);
+      return [{ quality: resolution, resolution, type: source, source: 'EZTV', releaseName: row.title,
+        seeds: Number(row.seeds) || 0, peers: Number(row.peers) || 0, sizeBytes: Number(row.size_bytes) || 0,
+        size: formatBytes(Number(row.size_bytes)), magnetUrl: buildMagnetUrl(row.hash, row.title),
+        torrentUrl: 'https://itorrents.org/torrent/' + row.hash.toUpperCase() + '.torrent' }];
+    });
+  };
+  const bay = async (): Promise<TorrentPackage[]> => {
+    const rows = await fetchBayViaUrl(scraperBase() + '/torrents/tv/' + options.imdbId);
+    return rows.flatMap(row => {
+      const match = row.name?.match(/\bS(\d{1,2})E(\d{1,3})(?![\dE])/i);
+      if (!match || Number(match[1]) !== options.season || Number(match[2]) !== options.episode ||
+          row.imdb !== options.imdbId || !/^[a-f0-9]{40}$/i.test(row.info_hash)) return [];
+      const { resolution, source } = parseReleaseName(row.name);
+      return [{ quality: resolution, resolution, type: source, source: 'Bay', releaseName: row.name,
+        sizeBytes: Number(row.size), size: formatBytes(Number(row.size)), seeds: Number(row.seeders) || 0,
+        peers: Number(row.leechers) || 0, torrentUrl: 'https://itorrents.org/torrent/' + row.info_hash + '.torrent',
+        magnetUrl: buildMagnetUrl(row.info_hash, row.name) }];
+    });
+  };
+  const [result, extra, bayRows] = await Promise.all([
+    getTorrentioPackages(options.imdbId, options), eztv().catch(() => null), bay().catch(() => null)]);
+  if (!result.indexOk && !extra && !bayRows) throw new Error('Episode download indexes are unavailable.');
+  const hashes = new Set<string>();
+  const packages = [...result.packages, ...(extra ?? []), ...(bayRows ?? [])].filter(pkg => {
+    const hash = pkg.magnetUrl.split('&')[0].toLowerCase();
+    if (hashes.has(hash)) return false;
+    hashes.add(hash); return true;
+  });
+  return { packages, bayAvailable: result.indexOk || extra !== null || bayRows !== null };
 };
 
 export const getTorrentPackages = async (options: {

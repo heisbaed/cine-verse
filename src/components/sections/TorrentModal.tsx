@@ -147,7 +147,7 @@ const TorrentModal: React.FC<TorrentModalProps> = ({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 32, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-gold/25 bg-[#101010] p-5 sm:p-7"
+            className="media-dialog media-on-dark relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-gold/25 bg-[#101010] p-5 sm:p-7"
             onClick={(event) => event.stopPropagation()}
           >
             <button

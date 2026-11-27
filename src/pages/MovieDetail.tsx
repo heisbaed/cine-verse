@@ -112,9 +112,9 @@ const MovieDetail: React.FC = () => {
         </div>
       </section>
 
-      <DownloadModal isOpen={showDownload} onClose={() => setShowDownload(false)} request={playbackRequest} title={movie.title} sources={sourcesQuery.data || []} loading={sourcesQuery.isFetching} error={sourcesQuery.error?.message} onRetry={() => void sourcesQuery.refetch()} />
+      <DownloadModal imdbId={movie.imdb_id} year={movie.release_date} runtime={movie.runtime} isOpen={showDownload} onClose={() => setShowDownload(false)} request={playbackRequest} title={movie.title} sources={sourcesQuery.data || []} loading={sourcesQuery.isFetching} error={sourcesQuery.error?.message} onRetry={() => void sourcesQuery.refetch()} />
       {showPlayer && (
-        <VideoPlayer
+        <VideoPlayer runtime={movie.runtime}
           mediaKey={`movie-${movieId}`}
           imdbId={movie.imdb_id}
           sources={sourcesQuery.data ?? []}
