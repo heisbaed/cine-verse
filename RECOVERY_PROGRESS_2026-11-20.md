@@ -153,3 +153,7 @@ Updated the local web Worker Vidnest v2 public-transport decoding value to match
 - Live Chrome with hardware video support verified moving Inimba S2E1 at 1920x1080, duration 1382.16 seconds, and Iron Man at 1728x720, duration 7560.3 seconds. Captured inimba-s2-live.png and ironman-live.png in the ignored cache. This supersedes the earlier statement that those full streams were unavailable.
 - Direct browser MP4 transfer continued after closing the movie tab and reached 13,995,208 bytes before the test was intentionally cancelled. Full-file completion remains unverified. Torrent choices were verified separately.
 - Published web app-release metadata for Android 1.2.11/build16.
+
+## Homecoming poster identification
+- User supplied the South African Homecoming poster. Verified the 2025 Mzansi Wethu series featuring Six Nyamane and Thembinkosi Mthembu, IMDb tt38690810, TVSA show 5792.
+- TMDB find by this exact IMDb ID returned no TV/movie record. The known PrimeSrc IMDb lookup returned 400, Torrentio was unavailable (403), and no matching downloadable episode was established. A playable entry remains unresolved; no unrelated Homecoming ID was substituted.
