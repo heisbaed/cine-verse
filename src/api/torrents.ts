@@ -1,4 +1,4 @@
-import { scraperBase } from './scraper';
+import { accountHeaders, scraperBase } from './scraper';
 const API_BASE = 'https://movies-api.accel.li/api/v2';
 
 export type TorrentSource = 'YTS' | 'Bay' | 'Torrentio' | 'EZTV';
@@ -138,7 +138,7 @@ const fetchWithTimeout = async (url: string, timeoutMs: number): Promise<Respons
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
-    return await fetch(url, { signal: controller.signal });
+    return await fetch(url, { signal: controller.signal, headers: url.startsWith(scraperBase() + '/') ? await accountHeaders() : undefined });
   } finally {
     window.clearTimeout(timer);
   }

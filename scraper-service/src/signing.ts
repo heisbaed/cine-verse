@@ -1,3 +1,4 @@
+import { ACCOUNT_CUTOFF } from './accountAccess';
 import { createMediaSession } from './session';
 import type { Env } from './types';
 
@@ -82,7 +83,8 @@ export async function signMediaUrl(
   if (!env.PROXY_SECRET || !isHttpUrl(url) || !isHttpUrl(proxyBase)) return url;
   const parsed = new URL(url);
   if (parsed.pathname === '/proxy' && parsed.searchParams.has('sig')) return url;
-  const exp = Math.floor(Date.now() / 1000) + 6 * 60 * 60;
+  const now = Date.now();
+  const exp = Math.floor(Math.min(now + 6 * 60 * 60 * 1000, now < ACCOUNT_CUTOFF ? ACCOUNT_CUTOFF : Infinity) / 1000);
   const payload: SignedPayload = { exp, target: url, headers: cleanHeaders, caption };
   const signature = await hmac(payloadOf(payload), env.PROXY_SECRET);
   const proxy = new URL('/proxy', proxyBase);

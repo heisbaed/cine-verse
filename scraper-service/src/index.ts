@@ -1,3 +1,4 @@
+import { requireAccount } from './accountAccess';
 import { Hono, type Context } from 'hono';
 import { cors } from 'hono/cors';
 import { upstreamAAdapter } from './adapters/upstreamA';
@@ -13,6 +14,8 @@ import type { Env, MediaRequest, StreamRecord, ResolutionObserver } from './type
 const app = new Hono<{ Bindings: Env }>();
 
 app.use('*', cors({ origin: '*', allowMethods: ['GET', 'OPTIONS'] }));
+app.use('/stream/*', requireAccount);
+app.use('/torrents/*', requireAccount);
 app.get('/health', (context) => context.json({ ok: true, serviceVersion: context.env.SERVICE_VERSION || 'dev' }));
 app.get('/catalog/tv/:tmdbId', async context => {
   const title = context.req.query('title')?.trim();

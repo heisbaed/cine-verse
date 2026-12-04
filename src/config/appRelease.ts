@@ -16,20 +16,20 @@ export interface AppRelease {
 // new browser_download_url here (and update version/fileSize).
 
 export const APP_RELEASE: AppRelease = {
-  version: '1.2.11',
-  buildNumber: '16',
+  version: '1.3.0',
+  buildNumber: '17',
   fileSize: '24.3 MB',
   minAndroid: 'Android 7.0+ · 64-bit ARM',
-  updatedAt: '27 November 2026',
+  updatedAt: '4 December 2026',
   apkUrl:
-    'https://github.com/heisbaed/cine-verse/releases/download/v1.2.11/cine-verse-v1.2.11.apk',
-  apkFileName: 'cine-verse-v1.2.11.apk',
+    'https://github.com/heisbaed/cine-verse/releases/download/v1.3.0/cine-verse-v1.3.0.apk',
+  apkFileName: 'cine-verse-v1.3.0.apk',
   changelog: [
-    'Exact-episode English subtitle search for TV shows',
-    'Offline retry opens the saved file and hides online episode navigation',
-    'Restores Android download progress when you reopen Cineverse',
-    'More complete season and episode listings where guide data is available',
-    'Offline playback and single-file MP4 export from Downloads',
+    'Required Cineverse accounts with email, Google and supported account sign-in',
+    'Anonymous sign-in removed; existing guest accounts can be converted',
+    'Earlier mobile APKs require an update from 6 December 2026 at 23:59 EAT',
+    'Install over your current app to retain downloads and local data',
+    'Offline playback remains available inside Cineverse',
   ],
 };
 

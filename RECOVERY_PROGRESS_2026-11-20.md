@@ -157,3 +157,37 @@ Updated the local web Worker Vidnest v2 public-transport decoding value to match
 ## Homecoming poster identification
 - User supplied the South African Homecoming poster. Verified the 2025 Mzansi Wethu series featuring Six Nyamane and Thembinkosi Mthembu, IMDb tt38690810, TVSA show 5792.
 - TMDB find by this exact IMDb ID returned no TV/movie record. The known PrimeSrc IMDb lookup returned 400, Torrentio was unavailable (403), and no matching downloadable episode was established. A playable entry remains unresolved; no unrelated Homecoming ID was substituted.
+
+## Account migration, 4 December 2026
+- Preparing mandatory accounts and a scheduled update-only gate for Sunday 6 December 2026 at 23:59 EAT. Implementation and release verification are in progress.
+
+## Account migration implementation, 4 December 2026
+- Scheduled deadline is Sunday 6 December 2026, 23:59 EAT (20:59 UTC). Version 1.3.0/build17 requires a registered account. Anonymous sign-in has been removed; existing guest credentials can be linked to email/Google accounts to preserve their UID and local lists.
+- Website account page supports email signup, email login, Google login and password reset. Protected interactive routes redirect signed-out visitors to the account page. Public app downloads and admin sign-in remain accessible.
+- Firebase anonymous account creation is disabled. Scheduled RTDB rules deny guest account data access after the cutoff. The playback/torrent service verifies registered Firebase identity tokens after the same cutoff.
+- Native regression suite passed 28 checks, including an exact-cutoff/foreground-resume check. Worker suite passed 10 checks including valid, anonymous, expired and forged identity tokens.
+- Live browser signup and existing-account email login succeeded. The temporary test account was removed. Advance notices are live on the website. Legacy OTA publication and the new APK release are in progress.
+
+## Account migration delivery completed, 4 December 2026
+- Published Android 1.3.0 / versionCode 17, using the existing package and signing key. Release: https://github.com/heisbaed/cine-verse/releases/tag/v1.3.0
+- APK: https://github.com/heisbaed/cine-verse/releases/download/v1.3.0/cine-verse-v1.3.0.apk
+- Verified GitHub asset is uploaded, size 24,257,225 bytes, SHA-256 7254915a406708f5082016db5eeec802699d269a03a983a4d9095dae8fd864d5 (matches local APK).
+- Website account forms, mandatory interactive login, advance announcement, access-policy JSON and 1.3.0 download page deployed to https://ourcineverse.web.app.
+- Playback service scheduled registered-account enforcement deployed (Worker version ebbb4829-13e8-418a-81b4-eceac34f8176). Firebase anonymous account creation is disabled; existing accounts were preserved. Database user rules switch at the same deadline.
+- Published and confirmed Expo delivers all 11 migration OTA targets below. Older native versions retain a grace period before Sunday 6 December 2026 at 23:59 EAT (20:59 UTC). After cutoff, the OTA renders only the required-update screen, including browser fallback if the release API cannot be reached. Hardware Back is blocked in that screen.
+- Enforcement limitation: an installed APK must fetch/apply its compatible OTA first. Offline copies or builds without OTA cannot be guaranteed remotely disabled. Native playback is resolved on-device; server authentication alone cannot revoke that embedded code. Android also requires the user's approval to install a replacement APK. No app data was deleted.
+- Verified: 28 mobile regression checks; 10 playback-service checks; worker typecheck; production web build; live email signup, logout and existing email sign-in; temporary QA accounts removed; final Hosting deployment; published APK checksum; Expo update delivery matrix. Full web typecheck still has existing unrelated CineMate/siteTracking errors. Google sign-in and new APK account/offline behavior were not exercised on the physical phone in this task.
+- No future agent run is required: the date gate is already embedded in the delivered OTA and the server/rules policies.
+
+OTA target / update group:
+- preview / 1.2.11 / d85724d4-4137-4f4a-b645-1ee3b15b9265 / delivery verified
+- preview / 1.2.10 / 3dbdaf9f-abd2-4171-8915-2a858461e348 / delivery verified
+- preview / 1.2.9 / 7587e30d-2854-45b0-b682-0488ecd0ad33 / delivery verified
+- preview / 1.2.8 / 71f37953-a7ee-462d-8fe5-739ad2ad46ce / delivery verified
+- preview / exposdk:57.0.0 / 4735b2f5-d948-48a1-bd23-7973272e36c8 / delivery verified
+- production / 1.2.11 / 03536441-b48b-4f6d-ab24-011762725542 / delivery verified
+- production / 1.2.10 / 076a300b-4b42-4f22-9111-30968795b216 / delivery verified
+- production / 1.2.9 / 9086ab56-9520-44db-a8a4-e519908863d4 / delivery verified
+- production / 1.2.8 / 423cb74a-49a0-4c25-9302-f18ca5ded2a0 / delivery verified
+- production / exposdk:57.0.0 / 9f2803fd-e6a5-47c2-b215-6bf28542914d / delivery verified
+- preview / 1.3.0 / b2bf3f33-8295-465d-becc-26ad9b5734ea / delivery verified

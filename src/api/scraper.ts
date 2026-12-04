@@ -15,6 +15,12 @@ export function scraperBase(): string {
   return import.meta.env.DEV ? DEV_SCRAPER_BASE : PRODUCTION_SCRAPER_BASE;
 }
 
+export async function accountHeaders(): Promise<Record<string, string>> {
+  const [{ getAuth }, { firebaseApp }] = await Promise.all([import('firebase/auth'), import('@/lib/firebase')]);
+  const user = getAuth(firebaseApp).currentUser;
+  return user && !user.isAnonymous ? { Authorization: 'Bearer ' + await user.getIdToken() } : {};
+}
+
 export const isScraperConfigured = (): boolean => Boolean(scraperBase());
 
 export async function fetchCatalogCaptions(kind: 'movie' | 'tv', id: string, signal: AbortSignal): Promise<SubtitleSource[]> {
@@ -98,7 +104,7 @@ export async function fetchPlaybackSources(request: PlaybackRequest, signal?: Ab
   const url = new URL(streamPath(request), base);
   const response = await fetch(url, {
     signal,
-    headers: { Accept: 'application/x-ndjson, application/json' },
+    headers: { Accept: 'application/x-ndjson, application/json', ...await accountHeaders() },
   });
   if (!response.ok) throw new Error(`Stream service returned ${response.status}.`);
   if (response.headers.get('content-type')?.includes('application/x-ndjson') && response.body) {

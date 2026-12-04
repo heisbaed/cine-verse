@@ -8,6 +8,10 @@ import UpdateBanner from './components/layout/UpdateBanner';
 import AnalyticsErrorBoundary from './components/analytics/AnalyticsErrorBoundary';
 import { startSessionTracking, trackPageView } from './lib/siteTracking';
 
+import AccountGate from './components/layout/AccountGate';
+import { ACCOUNT_NOTICE } from './config/accountPolicy';
+const Account = lazy(() => import('./pages/Account'));
+
 const Home = lazy(() => import('./pages/Home'));
 const Explore = lazy(() => import('./pages/Explore'));
 const Upcoming = lazy(() => import('./pages/Upcoming'));
@@ -45,6 +49,7 @@ const App: React.FC<{ prerenderedPage?: React.ReactNode }> = ({ prerenderedPage 
       <div className="app-frame flex min-h-screen flex-col bg-background text-white">
         <div className={`relative z-10 flex min-h-screen flex-col ${isDashboard ? '' : 'lg:ml-[72px]'}`}>
           {!isDashboard && <Navbar />}
+          {!isDashboard && <p role="status" className="border-b border-gold/25 bg-gold/10 px-5 py-3 text-sm">{ACCOUNT_NOTICE}</p>}
           <AnimatePresence mode="wait" initial={false}>
             <motion.main
               key={location.pathname}
@@ -54,9 +59,10 @@ const App: React.FC<{ prerenderedPage?: React.ReactNode }> = ({ prerenderedPage 
               transition={{ duration: 0.22, ease: 'easeOut' }}
               className="flex-1 pb-20 md:pb-0"
             >
-              {prerenderedPage ?? <Suspense fallback={<RouteLoader />}>
+              {prerenderedPage ?? <AccountGate><Suspense fallback={<RouteLoader />}>
                 <Routes location={location}>
                   <Route path="/" element={<Home />} />
+                  <Route path="/account" element={<Account />} />
                   <Route path="/explore" element={<Explore />} />
                   <Route path="/upcoming" element={<Upcoming />} />
                   <Route path="/global" element={<Global />} />
@@ -67,7 +73,7 @@ const App: React.FC<{ prerenderedPage?: React.ReactNode }> = ({ prerenderedPage 
                   <Route path="/dashboard" element={<AnalyticsErrorBoundary><Dashboard /></AnalyticsErrorBoundary>} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
-              </Suspense>}
+              </Suspense></AccountGate>}
             </motion.main>
           </AnimatePresence>
            {!isDashboard && <Footer />}

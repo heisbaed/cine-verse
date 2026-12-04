@@ -31,7 +31,7 @@ const getInitialTheme = (): Theme =>
 
 const Navbar: React.FC = () => {
   const navigate = useNavigate();
-  const { user, signInWithGoogle } = useAuth();
+  const { user } = useAuth();
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [query, setQuery] = useState('');
 
@@ -90,7 +90,7 @@ const Navbar: React.FC = () => {
               {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
             </button>
             <button className="grid h-8 w-8 place-items-center rounded-md bg-white/8 text-white/60" aria-label="Notifications"><Bell size={14} /></button>
-            <button onClick={() => !user && void signInWithGoogle()} className="grid h-8 w-8 place-items-center overflow-hidden rounded-md border border-gold/35 bg-white/8 text-gold" aria-label={user ? user.displayName || 'Account' : 'Sign in'}>
+            <button onClick={() => navigate('/account')} className="grid h-8 w-8 place-items-center overflow-hidden rounded-md border border-gold/35 bg-white/8 text-gold" aria-label={user ? user.displayName || 'Account' : 'Sign in'}>
               {user?.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" /> : <UserRound size={15} />}
             </button>
             <Link to="/explore" className="grid h-8 w-8 place-items-center text-white/60 sm:hidden" aria-label="Explore titles"><Menu size={18} /></Link>

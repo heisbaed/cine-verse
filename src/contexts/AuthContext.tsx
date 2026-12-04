@@ -20,6 +20,9 @@ interface AuthContextValue {
   authError: string | null;
   syncStatus: SyncStatus;
   signInWithGoogle: () => Promise<void>;
+  signInWithEmail: (email: string, password: string) => Promise<void>;
+  signUpWithEmail: (email: string, password: string) => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
   logOut: () => Promise<void>;
 }
 
@@ -32,6 +35,13 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 const getAuthErrorMessage = (code: string): string => {
   switch (code) {
+    case 'auth/invalid-email': return 'Enter a valid email address.';
+    case 'auth/invalid-credential':
+    case 'auth/user-not-found':
+    case 'auth/wrong-password': return 'Check your email and password and try again.';
+    case 'auth/email-already-in-use': return 'An account with this email already exists. Sign in instead.';
+    case 'auth/weak-password': return 'Use a password with at least 6 characters.';
+    case 'auth/too-many-requests': return 'Too many attempts. Please try again later.';
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':
       return 'Sign-in was closed before completing. Please try again.';
@@ -40,7 +50,7 @@ const getAuthErrorMessage = (code: string): string => {
     case 'auth/unauthorized-domain':
       return `This website domain is not authorized for Google sign-in (${code}). Add it in Firebase Console > Authentication > Settings > Authorized domains.`;
     case 'auth/operation-not-allowed':
-      return `Google sign-in is not enabled for this Firebase project (${code}). Enable it in Firebase Console > Authentication > Sign-in method.`;
+      return 'This sign-in method is temporarily unavailable. Try another method.';
     case 'auth/network-request-failed':
       return `Network error during sign-in (${code}). Check your connection and try again.`;
     case 'auth/web-storage-unsupported':
@@ -207,7 +217,7 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({
           }
         });
 
-        stopAuth = firebaseAuth.onAuthStateChanged(auth, (currentUser) => {
+        stopAuth = firebaseAuth.onIdTokenChanged(auth, (currentUser) => {
           if (disposed) return;
           setUser(currentUser);
           setAuthLoading(false);
@@ -269,6 +279,27 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({
     }
   };
 
+  const emailAccount = async (email: string, password: string, create: boolean) => {
+    setAuthError(null);
+    try {
+      const api = await import('firebase/auth');
+      const auth = api.getAuth(firebaseApp);
+      if (create && auth.currentUser?.isAnonymous) {
+        await api.linkWithCredential(auth.currentUser, api.EmailAuthProvider.credential(email.trim(), password));
+      } else if (create) await api.createUserWithEmailAndPassword(auth, email.trim(), password);
+      else await api.signInWithEmailAndPassword(auth, email.trim(), password);
+    } catch (error) {
+      setAuthError(getAuthErrorMessage((error as { code?: string }).code || ''));
+    }
+  };
+  const signInWithEmail = (email: string, password: string) => emailAccount(email, password, false);
+  const signUpWithEmail = (email: string, password: string) => emailAccount(email, password, true);
+  const resetPassword = async (email: string) => {
+    setAuthError(null);
+    const api = await import('firebase/auth');
+    await api.sendPasswordResetEmail(api.getAuth(firebaseApp), email.trim());
+  };
+
   const logOut = async () => {
     setAuthError(null);
     const firebaseAuth = await import('firebase/auth');
@@ -282,6 +313,9 @@ export const AuthProvider: React.FC<React.PropsWithChildren> = ({
       authError,
       syncStatus,
       signInWithGoogle,
+      signInWithEmail,
+      signUpWithEmail,
+      resetPassword,
       logOut,
     }),
     [user, authLoading, authError, syncStatus],
